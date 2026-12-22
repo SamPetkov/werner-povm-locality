@@ -2,7 +2,9 @@
 
 Samuil Petkov · Department of Physics, École normale supérieure, Université PSL · 21 December 2026
 
-[Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Lean library](lean/WernerPovmLhv.lean) · [Lean replay](lean/lean_replay.log) · [Exact verifier](verification/verify_werner_povm.py) · [Verification replay](verification/verify_qsqrt5_replay.log)
+[Corrected paper](paper/main.pdf) · [Hexagon v1](https://hexagonmath.org/2612.05955v1) · [LaTeX](paper/main.tex) · [Lean library](lean/WernerPovmLhv.lean) · [Lean replay](lean/lean_replay.log) · [Exact verifier](verification/verify_werner_povm.py) · [Verification replay](verification/verify_qsqrt5_replay.log)
+
+The PDF and LaTeX source here correct reference [15] in Hexagon v1. They give Dave Goel’s full paper title, correct his initial and link to the December 17 Zenodo release. The results are unchanged.
 
 ## Reading the result
 
@@ -99,7 +101,7 @@ To keep the trust boundary explicit, the proof is split into two exact tiers:
 
 ## Repository layout
 
-- `paper/`: manuscript (`main.tex`, `main.pdf`), standalone figure generator (`make_figures.py`), vector figures (`figures/*.pdf`), and self-contained submission archive (`hexagon-source.zip`).
+- `paper/`: manuscript (`main.tex`, `main.pdf`), standalone figure generator (`make_figures.py`), and vector figures (`figures/*.pdf`).
 - `lean/`: standalone Lean 4.31.0 package (`WernerPovmLhv`), complete 57-theorem axiom audit (`VerifyAxioms.lean`), verification script (`run_lean_verification.sh`), and verbatim replay log (`lean_replay.log`).
 - `verification/`: zero-float exact $\mathbb{Q}(\sqrt{5})$ verifier (`verify_werner_povm.py`), exact model and binary certificates (`data/qsqrt5_122vert_model.json`, `data/alice_122_632.bin`, `data/bob_122_632_final.bin`), verbatim replay log (`verify_qsqrt5_replay.log`), and fast integrity checker (`verify_bundle.py`).
 - `LICENSE`, `CITATION.cff`, `SHA256SUMS.txt`.
