@@ -1,0 +1,100 @@
+=== [0] Lean toolchain, Mathlib commit & clean status, input SHA-256 ===
+Lean (version 4.31.0, x86_64-unknown-linux-gnu, commit 68218e876d2a38b1985b8590fff244a83c321783, Release)
+Mathlib commit: fabf563a7c95a166b8d7b6efca11c8b4dc9d911f
+Mathlib git status: CLEAN
+32c4516227ea00c5b61396bb5bbdef81841c1b660f0f983e9f7608c691b524ce  lakefile.toml
+efac0b94923b2d8b6840cd35be9177ad0fc5ab2332f4f4311c98712cee92fdee  lean-toolchain
+6d2ae61909418bf81a4cbefd0bf940e1eed641d6543bc14ef6353209e7316958  lake-manifest.json
+1bf67356ed95a2fe83315b3da902767bd6e5e60fcbf3676d8193a35f70b87780  WernerPovmLhv.lean
+e9c6e288c4cbdc6aaf3e957a0980dedb1abf82e8f604d170a17977593703ada2  WernerPovmLhv/Q5.lean
+5c5cc9a53436161f783d687aef36c74bc7cefd091c68c34e77757ba47777e540  WernerPovmLhv/I60Design.lean
+6357aa02d057e2cc977c15ca90065cf1daeb26a675a0446b4c10f333dd5e2f90  WernerPovmLhv/PolytopeQ122.lean
+07800c2b95840dd54dd174db8901bcc149fd834d9c84471b3f2c8960dacf62e9  WernerPovmLhv/CoupledLhv.lean
+41a107f7427ac17aca07b560d03cf012debeadcc08812634b47f10726649fd55  VerifyAxioms.lean
+=== [1] Forbidden token & declaration audit ===
+OK: zero forbidden tokens (sorry/admit/axiom/native_decide/unsafe) and zero bare Mathlib.Tactic imports.
+=== [2] Clean build with lake build ===
+✔ [1490/1495] Built WernerPovmLhv.Q5 (9.4s)
+✔ [1491/1495] Built WernerPovmLhv.I60Design (13s)
+✔ [1492/1495] Built WernerPovmLhv.PolytopeQ122 (393s)
+✔ [1493/1495] Built WernerPovmLhv.CoupledLhv (27s)
+✔ [1494/1495] Built WernerPovmLhv (4.2s)
+Build completed successfully (1495 jobs).
+=== [3] Verify 100% of public theorems & non-private lemmas via #print axioms ===
+Public theorem/lemma declarations in source: 57
+Axiom print statements in VerifyAxioms.lean: 57
+'WernerPovmLhv.Q5.toReal_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.toReal_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.toReal_ofRat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.toReal_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.toReal_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.toReal_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.toReal_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.isPosBool_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Q5.isNonnegBool_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Z5.toReal_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Z5.toReal_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Z5.toReal_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Z5.toReal_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Z5.isPosBool_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.Z5.isNonnegBool_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.i60_length' does not depend on any axioms
+'WernerPovmLhv.i60_all_distinct' does not depend on any axioms
+'WernerPovmLhv.i60_all_SO3' does not depend on any axioms
+'WernerPovmLhv.i60_b5_monomial_coeffs_zero' depends on axioms: [propext]
+'WernerPovmLhv.quadSumReal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.i60_exact_2design_offdiag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.i60_exact_2design_diag_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.i60_exact_2design_all5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.q122_all_240_faces_contain_ball' depends on axioms: [propext]
+'WernerPovmLhv.q122_all_240_faces_contain_scaled_ball' depends on axioms: [propext]
+'WernerPovmLhv.q122_all_240_faces_supporting' depends on axioms: [propext]
+'WernerPovmLhv.q122_antipodal' depends on axioms: [propext]
+'WernerPovmLhv.q122_counts' does not depend on any axioms
+'WernerPovmLhv.q122_all_verts_distinct' does not depend on any axioms
+'WernerPovmLhv.q122_all_240_faces_exact_three_incident' depends on axioms: [propext]
+'WernerPovmLhv.q122_closed_oriented_surface' does not depend on any axioms
+'WernerPovmLhv.halfspace_contains_unit_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.halfspace_contains_scaled_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.scaled_finite_vertex_povm_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.convex_combination_lhv_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.scaled_lhv_postprocessing_arbitrary_povm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.werner_lhv_white_noise_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.werner_singlet_born_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.tau_symmetric_expectation_decomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.simplex_proj_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.alice_bob_quad_trace_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.alice_quad_frob_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.frob_rotation_invariance_3x3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.alice_rotated_quad_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.bob_rotated_quad_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.alice_rotated_dipole_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.bob_rotated_dipole_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.coupled_lhv_rank1_absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.coupled_lhv_reproduces_werner_born_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.repaired_visibility_exact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.independent_pullback_preserves_lhv_validity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.bob_dual_feature_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.alice_inverse_moment_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.bob_quad_form_eq_B5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.quad_form_transpose_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.conj_preserves_symm_traceless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WernerPovmLhv.arbitrary_povm_werner_locality_from_extreme_orbit_lhv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+=== [4] Independent kernel replay with lake env leanchecker --verbose ===
+--- leanchecker --verbose WernerPovmLhv.Q5 ---
+replaying WernerPovmLhv.Q5
+--- leanchecker --verbose WernerPovmLhv.I60Design ---
+replaying WernerPovmLhv.I60Design
+--- leanchecker --verbose WernerPovmLhv.PolytopeQ122 ---
+replaying WernerPovmLhv.PolytopeQ122
+--- leanchecker --verbose WernerPovmLhv.CoupledLhv ---
+replaying WernerPovmLhv.CoupledLhv
+--- leanchecker --verbose WernerPovmLhv ---
+replaying WernerPovmLhv
+replaying WernerPovmLhv.I60Design
+replaying WernerPovmLhv.PolytopeQ122
+replaying WernerPovmLhv.Q5
+replaying WernerPovmLhv.CoupledLhv
+=== [ALL LEAN 4.31.0 CHECKS PASSED] ===

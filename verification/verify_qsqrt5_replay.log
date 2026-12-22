@@ -1,0 +1,38 @@
+=== Python Version & Input SHA-256 Checksums ===
+Python 3.12.13
+c9b5de3d080e0b607b56cd183073ec72448d51554199f8614dc5f72c3637a036  data/qsqrt5_122vert_model.json
+d2d0063589ded4c724909b9388ceb54b9d4d9b51e7372e700b7dcb21a01cb07e  data/alice_122_632.bin
+246e761d54988cf3212ebbc5a650621a599e49257b53ed90e7ecaf5341ec6a75  data/bob_122_632_final.bin
+59375215a70932c6012e90a132d486638044f385fb4564da7b93cd851c5a2248  verify_werner_povm.py
+=== Standalone ZERO-FLOAT Rotation-Safe Exact Q(sqrt(5)) Verification (python3 -B -O, 32 CPUs) ===
+PASS Stage 1: Exact Q(sqrt(5)) I_60 SO(3) group closure + spherical 2-design E[B5(u_lam)] == 0 (50 atoms) [1.051s]
+PASS Stage 2: Exact Q(sqrt(5)) Euler-tight Q_122 (V=122, E=360, F=240=2V-4, chi=2) + s=31251/31250 * B^3 subset int(Q_122) [2.416s]
+PASS Stage 3: Unscreened exact Z[sqrt(5)] enum: 922571 extreme points (61, 2240, 920270) in 7971 I_h-orbits (k2=4, k3=41, k4=7926) [17.715s]
+PASS Stage 4: ALL 7971/7971 Alice orbits verified in exact Q(sqrt(5)) (delta0<=0.000001208624, maxE<=0.000001208598 <= e=0.000001209000) [138.429s]
+PASS Stage 5: ALL 7971/7971 Bob orbits strictly non-negative & rotation-invariant norms verified (max|gamma|/b<=0.98989886<1, max||c||^2/b^2<=2.82842624<2.89, max||H(Q)||_F^2/b^2<=3.42406773<3.61) [47.032s]
+PASS Pure-Fraction (zero-NumPy) Alice & Bob cross-check on 20 orbits x 40 +-states [5.470s]
+
+=== ALL 6 STAGES PASSED (100% ZERO-FLOAT EXACT Q(sqrt(5)) ROTATION-SAFE VERIFICATION) ===
+  delta_0_max     : <= 0.000001208624  (bound e = 0.000001209000)
+  max_r E_r       : <= 0.000001208598  (bound e = 0.000001209000)
+  max |gamma|/b   : <= 0.9898988566  (< 1)
+  max ||c||^2/b^2 : <= 2.8284262339  (< (17/10)^2 = 2.89)
+  max ||H(Q)||^2  : <= 3.4240677239  (< (19/10)^2 = 3.61)
+  Sigma_safe      : == 4832373/40000000000 (== 0.000120809325)
+  inradius s      : == 31251/31250 (1.00003200)
+  v_total         : == 79/125 (0.6320000000)
+  v_cert (s=1)    : >= 0.6319236577
+  v_cert (s=31251/31250) : >  0.6319641014  (EXACTLY > 157991/250000 = 0.6319640000!)
+  Wall time       : 213.135s (integer-ns monotonic clock)
+
+=== Running 9 Stage-Pinned Corrupted-Certificate Rejection & Regression Tests ===
+  PASS Regression Test (Independent Rotation I60_q5[11], Bob orb 2605 j=2 axis 34->45): old coord-wise coin < -0.052 (INVALID), uniform B=1 coin > 0 (VALID)!
+  PASS Tamper Test (Stage 1 — corrupted atom weight sum): REJECTED cleanly -> Atom weights sum to 100000001 != W_DEN=100000000
+  PASS Tamper Test (Stage 1 — corrupted I_60 matrix orthogonality): REJECTED cleanly -> I_60[1] not orthogonal at (0,0)
+  PASS Tamper Test (Stage 2 — shrunk Q_122 failing strengthened inradius s): REJECTED cleanly -> Face 0 fails strengthened inradius s=31251/31250 containment (d^2 <= s^2 ||fn||^2)!
+  PASS Tamper Test (Stage 3 — missing 1 extreme orbit from Alice cert): REJECTED cleanly -> Orbit count mismatch: enumerated 7971, alice=7970, bob=7971
+  PASS Tamper Test (Stage 4 — corrupted Alice orbit 0 multiplier (exceeds uniform e)): REJECTED cleanly -> Alice orbit 0 outcome 0: marginal residual exceeds uniform e=1209/1000000000!
+  PASS Tamper Test (Stage 5 — corrupted Bob orbit 0 quadrupole (exceeds rotation-invariant ||H(Q)||_F bound)): REJECTED cleanly -> Bob orbit 0 j=0: ||H(Q_j)||_F^2 / beta_j^2 >= (19/10)^2!
+  PASS Tamper Test (Stage 5 — corrupted Bob orbit 0 sign coeff (negative p_B within norm cap)): REJECTED cleanly -> Bob orbit 0 (k=2) NEGATIVE p_B at state 0, outcome 0!
+  PASS Tamper Test (Stage 6 — inflated target visibility 7/10 > v_cert): REJECTED cleanly -> Certified visibility 7182277825536/11365009196875 <= target 7/10 (Sigma_safe=4832373/40000000000, s=31251/31250)
+=== ALL 9/9 STAGE-PINNED TAMPER-REJECTION & REGRESSION TESTS PASSED ===

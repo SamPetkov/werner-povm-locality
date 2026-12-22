@@ -1,0 +1,562 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[textwidth=150mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small S. Petkov}
+\fancyhead[R]{\small Werner state locality under general measurements}
+\fancyfoot[C]{\thepage}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{174A82}
+\definecolor{pine}{HTML}{006051}
+\definecolor{plum}{HTML}{633B85}
+\definecolor{wine}{HTML}{78283A}
+\usepackage{hyperref}
+\emergencystretch=2em
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=pine,
+  urlcolor=wine,
+  pdftitle={Bell Locality of Two-Qubit Werner States under Arbitrary General Measurements},
+  pdfauthor={Samuil Petkov}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\ul}{\_\allowbreak}
+
+\title{\bfseries\Large Bell Locality of Two-Qubit Werner States under Arbitrary General Measurements}
+\author{Samuil Petkov\\[2pt]
+\small Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France}
+\date{\small 21 December 2026}
+
+\linespread{1.055}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two experimenters share a pair of qubits prepared in a mixture of the singlet and white noise. How much of the singlet can the mixture contain if a classical model with shared randomness is to reproduce the results of every local measurement? We construct such a model for singlet fractions up to $0.631964$. Both experimenters may choose any qubit measurement with finitely many outcomes.
+
+The two responses use the same random variable, which takes $12{,}000$ values. To pass from a finite construction to arbitrary measurements, we enclose the Bloch ball in a polytope with $122$ vertices. Symmetry reduces the resulting finite test to $7{,}971$ classes of measurements. We check the certificates for these classes by exact arithmetic and formalize the reduction in Lean. The construction gives a lower bound on the critical visibility. The exact transition to Bell nonlocality remains open.
+\end{abstract}
+
+{\small\noindent\textit{2020 Mathematics Subject Classification.} Primary 81P40. Secondary 81P45, 52B10, 68V20.\par
+\noindent\textit{Keywords.} Werner states, Bell nonlocality, positive operator-valued measures, local hidden-variable models, icosahedral symmetry, formal verification.\par}
+
+\section{Introduction and prior bounds}
+\label{sec:intro}
+
+Consider a source that emits a singlet with probability $v$ and a completely mixed pair of qubits with probability $1-v$. The experimenters, Alice and Bob, receive one qubit each. They do not learn which preparation was used. The parameter $v$ is called the \emph{visibility}. The density matrix of the pair is the two-qubit Werner state~\cite{Werner1989}
+\begin{equation}
+  \label{eq:werner}
+  \rho_v = v\lvert\Psi^-\rangle\langle\Psi^-\rvert + (1-v)\frac{I_4}{4},
+  \qquad \lvert\Psi^-\rangle = \frac{\lvert 01\rangle - \lvert 10\rangle}{\sqrt{2}},
+  \qquad v \in [0,1],
+\end{equation}
+where $I_4$ denotes the identity on the two-qubit space. At $v=0$ the two outcomes are independent for any fixed pair of local measurements. At $v=1$, if Alice and Bob measure spin along the same axis, their outcomes are always opposite.
+
+The states with $v>1/3$ are entangled. Nevertheless, Werner gave a classical model with shared randomness for all local projective measurements up to $v=1/2$. In a projective measurement the possible outcomes correspond to orthogonal projectors. We allow a larger class on both sides. A \emph{positive operator-valued measure} (POVM) is a collection of positive semidefinite matrices, called effects, that sum to the identity. Write $A=\{E_i\}_{i=1}^{k_A}$ and $B=\{F_j\}_{j=1}^{k_B}$ for the two measurements. Outcomes with zero effect never occur and can be dropped.
+
+The three Pauli matrices $\boldsymbol{\sigma}=(\sigma_x,\sigma_y,\sigma_z)$, together with the identity, give a convenient basis for expressing each effect,
+\begin{equation}
+  \label{eq:effects}
+  E_i = \alpha_i(I_2 + \mathbf{n}_i\cdot\boldsymbol{\sigma}), \qquad
+  F_j = \beta_j(I_2 + \mathbf{m}_j\cdot\boldsymbol{\sigma}),
+\end{equation}
+where $\alpha_i=\Tr(E_i)/2>0$. Positivity puts the vector $\mathbf n_i$ inside the closed unit ball $B^3$ in $\R^3$, called the Bloch ball. The normalization $\sum_i E_i=I_2$ gives $\sum_i\alpha_i=1$ and $\sum_i\alpha_i\mathbf n_i=\mathbf0$. The same relations hold for $\beta_j,\mathbf m_j$ on Bob's side. Substitution in the Born rule gives
+\begin{equation}
+  \label{eq:born}
+  P_v(i,j \mid A,B) = \Tr\!\bigl[(E_i\otimes F_j)\rho_v\bigr] = \alpha_i\beta_j\bigl(1 - v\,\mathbf{n}_i\cdot\mathbf{m}_j\bigr).
+\end{equation}
+A state $\rho_v$ is \emph{Bell-local} for a class of measurement pairs $(A,B)$ if there exist a probability space $(\Lambda, p)$ independent of $(A,B)$ and party-local conditional probability distributions $p_A(i \mid A, \lambda)$ and $p_B(j \mid B, \lambda)$ such that
+\begin{equation}
+  \label{eq:lhv-def}
+  P_v(i,j \mid A,B) = \int_\Lambda p_A(i \mid A,\lambda)\,p_B(j \mid B,\lambda)\,dp(\lambda)
+\end{equation}
+for all outcomes $(i,j)$ and all allowed settings $(A,B)$. For instance, Alice can use the shared value $\lambda$ and her own choice $A$ when drawing $i$, but cannot use Bob's choice $B$. We call such a representation a local hidden-variable (LHV) model. We use PVM for a projective measurement.
+
+Barrett~\cite{Barrett2002} extended Werner's construction to arbitrary nonsequential POVMs, establishing a general-POVM LHV model for $v \le 5/12 \approx 0.4167$. Under projective measurements on both parties, Ac\'{\i}n, Gisin, and Toner~\cite{Acin2006} proved that the exact critical visibility equals the inverse three-dimensional real Grothendieck constant, $v_{\mathrm{PVM}} = 1/K_G(3)$ (see also~\cite{Almeida2007,Brunner2014,Quintino2015}). Subsequent convex-geometric and algorithmic methods pushed the projective threshold steadily upward~\cite{Hirsch2017,Designolle2023}, with recent bounds bracketing $v_{\mathrm{PVM}} \in (0.691938, 0.692356)$~\cite{Marseille2026,Pokutta2026}. By contrast, the general-POVM locality threshold $v_{\mathrm{POVM}}$ has proved harder to bound: combining projective models with noisy POVM simulability~\cite{Oszmaniec2017} gave $v_{\mathrm{POVM}} \ge 0.4553$~\cite{Hirsch2017}, and the exact resolution of the two-qubit Werner steering and joint-measurability threshold by Zhang and Chitambar~\cite{ZhangChitambar2024} and Renner~\cite{Renner2024} lifted the general-POVM bound to $v_{\mathrm{POVM}} \ge 1/2$.
+
+More recent constructions~\cite{Issue780,Goel2026,Issue2323,Issue2336,Issue4156} surpassed $1/2$ by taking a fixed-weight convex mixture $(1-p)\mathcal{Q}_2(r_q) + p\mathcal{P}(R)$ of two independent hidden-variable branches: a spherical or quadratic-moment branch of visibility $r_q$ and an imported projective-measurement certificate of visibility $R$. In particular, Huang~\cite{Issue4156} proved the exact one-sided equivalence $v_{G\times B} = 1/K_G(3)$ and combined two replayed external certificates ($R_0 = 0.6888$ and $r_q = 0.49$) with outward-rounded interval verification to obtain $v_{\mathrm{POVM}} \ge 5/8 = 0.625$ (and $\ge 627/1000$ when citing $K_G(3) < 1.445215237167$ from~\cite{Pokutta2026}). For that specific two-branch mixture family with $r_q = 0.49$, $b_Q = r_q(\sqrt{2}-1)/(1-\sqrt{3}/2)$, and $R = 1/1.445215237167$, antipodal and regular trine measurements impose the exact algebraic ceiling
+\begin{equation}
+  \label{eq:vq-ceiling}
+  V_Q(R) = \frac{R(r_q + b_Q)}{R + b_Q} = 0.628623492015\ldots < 0.628623493.
+\end{equation}
+Table~\ref{tab:benchmarks} and Figure~\ref{fig:landscape} place these benchmarks alongside our main result.
+
+\begin{table}[t]
+  \centering
+  \caption{Certified two-sided general-POVM Bell-locality lower bounds $v_{\mathrm{POVM}}$ for the two-qubit Werner state $\rho_v$ under~\eqref{eq:werner}--\eqref{eq:born}. Comparisons are restricted to the cited published and archived works listed below.}
+  \label{tab:benchmarks}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}Xlllr@{}}
+    \toprule
+    Reference & Publication status & External inputs & Certified $v_{\mathrm{POVM}}$ & Gain \\
+    \midrule
+    Barrett~\cite{Barrett2002} & Published (2002) & Self-contained & $5/12 \approx 0.416667$ & $+0.215297$ \\
+    Hirsch et al.~\cite{Hirsch2017} & Published (2017) & Self-contained & $\ge 0.4553$ & $+0.176664$ \\
+    Zhang--Chitambar; Renner~\cite{ZhangChitambar2024,Renner2024} & Published (2024) & Self-contained & $1/2 = 0.500000$ & $+0.131964$ \\
+    Chen~\cite{Issue780} & Archived (2026) & Self / Ext.\ PVM & $0.5002$ / $0.5010$ & $> +0.13096$ \\
+    Goel~\cite{Goel2026} & Preprint (2026) & Ext.\ PVM cert & $> 0.560954$ & $> +0.07100$ \\
+    Titov~\cite{Issue2323} & Archived (2026) & Ext.\ PVM cert & $> 0.57519236$ & $> +0.05677$ \\
+    Review~\cite{Issue2336} & Review (2026) & Ext.\ PVM cert & $> 0.57538703$ & $> +0.05657$ \\
+    Huang (replayed)~\cite{Issue4156} & Pending (2026) & 2 ext.\ certs & $5/8 = 0.625000$ & $+0.006964$ \\
+    Huang (cited $K_G(3)$)~\cite{Issue4156} & Pending (2026) & Ext.\ + cited & $627/1000 = 0.627000$ & $+0.004964$ \\
+    Fixed inputs~\eqref{eq:vq-ceiling} & Upper bound & --- & $< 0.628623493$ & $> +0.00334$ \\
+    \midrule
+    \textbf{This work ($s = 1$, unscaled)} & \textbf{Exact $\Q(\sqrt{5})$} & \textbf{Self-contained} & $\ge 0.63192365$ & --- \\
+    \textbf{This work ($s = 31251/31250$)} & \textbf{$\Q(\sqrt{5})$ + Lean} & \textbf{Self-contained} & \textbf{$> 0.63196410$ ($> \frac{157991}{250000}$)} & \textbf{---} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig1_visibility_landscape.pdf}
+  \caption{Certified two-sided general-POVM Bell-locality lower bounds on the two-qubit Werner state $\rho_v$, compared with the fixed-input comparison in~\eqref{eq:vq-ceiling} with $r_q=0.49$ and $R=1/1.445215237167$~\cite{Issue4156}, the benchmark target $v_0 = 13749/20000 = 0.68745$, and the projective threshold interval $1/K_G(3) \in (0.691938, 0.692356)$~\cite{Marseille2026,Pokutta2026}.}
+  \label{fig:landscape}
+\end{figure}
+
+The value in~\eqref{eq:vq-ceiling} depends on both inputs. In particular, increasing $R$ at fixed $r_q$ increases $V_Q(R)$, since its derivative is $b_Q(r_q+b_Q)/(R+b_Q)^2$. Thus the comparison does not bound all possible choices of the two ingredients.
+
+To improve on the fixed value~\eqref{eq:vq-ceiling} without importing external certificates, we replace independent two-branch mixing with a single correlated hidden variable carrying both projective signs and a spherical $2$-design dipole simultaneously, combined with a circumscribed exact $\Q(\sqrt{5})$ Bloch polytope.
+
+\begin{theorem}[Self-Contained General-POVM Werner Locality through $v = 157991/250000$]
+\label{thm:main}
+For every visibility
+\[
+  0 \le v \le \frac{157991}{250000} = 0.631964
+  \qquad \Bigl(\text{and strictly up to } v_{\mathrm{cert}} = \frac{7182277825536}{11365009196875} > 0.6319641014\Bigr),
+\]
+there exists a finite local hidden-variable model $(\Lambda_{\mathrm{tot}}, p)$ reproducing the exact two-qubit Werner Born-rule probabilities~\eqref{eq:born} for all pairs of arbitrary finite-outcome qubit POVMs $(A,B)$ on both parties.
+\end{theorem}
+
+Section~\ref{sec:polytope} replaces the continuum of possible measurement directions by a finite set. Section~\ref{sec:coupled} constructs the two local responses. One difficulty remains. The symmetry that simplifies Alice's measurement need not simplify Bob's. Section~\ref{sec:absorption} gives bounds that hold for every relative orientation, and Section~\ref{sec:verification} explains the finite calculation.
+
+\section{Bloch-polytope reduction and the geometry of \texorpdfstring{$Q_{122}$}{Q122}}
+\label{sec:polytope}
+
+For a two-outcome projective measurement the Bloch vectors point in opposite directions and carry equal weights. A general measurement may use many directions, but their weighted mean must still vanish. We will replace each direction by a distribution on vertices of a polytope. Preserving the mean is what makes the new collection obey the same normalization condition.
+
+\subsection{Scaled post-processing reduction for arbitrary finite qubit POVMs}
+
+Every extremal qubit POVM has at most four rank-one outcomes~\cite{DAriano2005}, and every finite-outcome qubit POVM decomposes as a convex mixture of extremal ones. Rather than covering the continuous parameter space of extremal four-outcome POVMs by branch-and-bound boxes with transcendental enclosures, we circumscribe the Bloch ball $B^3$ by a single finite convex polytope $Q = \conv\{\mathbf{q}_1,\dots,\mathbf{q}_M\} \subset \R^3$ satisfying $s B^3 \subset Q$ for a rational inradius parameter $s > 1$ (equivalently, $B^3 \subset s^{-1} Q$). Any physical Bloch vector $\mathbf{n}_i \in B^3$ then scales into $s\mathbf{n}_i \in Q$, lifting any arbitrary finite-outcome POVM---with arbitrary outcome count and arbitrary operator ranks $0,1,2$---into the finite-dimensional centered probability polytope
+\begin{equation}
+  \label{eq:PQ}
+  \mathcal{P}_Q = \Bigl\{\tilde{\boldsymbol{\alpha}} \in \R_{\ge 0}^M : \sum_{a=1}^M \tilde{\alpha}_a = 1,\ \sum_{a=1}^M \tilde{\alpha}_a \mathbf{q}_a = \mathbf{0}\Bigr\}.
+\end{equation}
+
+\begin{lemma}[Scaled Arbitrary-POVM Reduction and Convex-Combination Lift]
+\label{lem:scaled-reduction}
+Let $Q = \conv\{\mathbf{q}_1,\dots,\mathbf{q}_M\} \subset \R^3$ be a convex polytope with $s B^3 \subset Q$ for some $s > 0$, and let $\ext(\mathcal{P}_Q)$ denote the finite set of extreme points of $\mathcal{P}_Q$. Suppose a fixed finite hidden-variable space $(\Lambda, p)$ provides party-local conditional probability distributions $p_A(a \mid \mathbf{e}, \lambda)$ and $p_B(b \mid \mathbf{f}, \lambda)$ on $\{1,\dots,M\}$ for all extreme points $\mathbf{e}, \mathbf{f} \in \ext(\mathcal{P}_Q)$ reproducing
+\begin{equation}
+  \label{eq:PQ-target}
+  \sum_{\lambda \in \Lambda} p(\lambda)\, p_A(a \mid \mathbf{e}, \lambda)\, p_B(b \mid \mathbf{f}, \lambda)
+  = e_a f_b\bigl(1 - v_Q\,\mathbf{q}_a\cdot\mathbf{q}_b\bigr)
+\end{equation}
+at some $v_Q \in (0,1]$. Then $\rho_v$ admits a finite LHV model for all pairs of arbitrary finite-outcome qubit POVMs $(A,B)$ at every physical visibility $0 \le v \le \min(1, s^2 v_Q)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1 (Convex lift from $\ext(\mathcal{P}_Q)$ to $\mathcal{P}_Q$).}
+Because $\mathcal{P}_Q$ is a compact convex polytope in $\R^M$, every $\tilde{\boldsymbol{\alpha}}, \tilde{\boldsymbol{\beta}} \in \mathcal{P}_Q$ admit convex decompositions $\tilde{\boldsymbol{\alpha}} = \sum_u c_u \mathbf{e}^{(u)}$ and $\tilde{\boldsymbol{\beta}} = \sum_v d_v \mathbf{f}^{(v)}$ into extreme points $\mathbf{e}^{(u)}, \mathbf{f}^{(v)} \in \ext(\mathcal{P}_Q)$ ($c_u, d_v \ge 0$, $\sum_u c_u = \sum_v d_v = 1$). Defining party-local convex-mixed responses $p_A(a \mid \tilde{\boldsymbol{\alpha}}, \lambda) = \sum_u c_u p_A(a \mid \mathbf{e}^{(u)}, \lambda)$ and $p_B(b \mid \tilde{\boldsymbol{\beta}}, \lambda) = \sum_v d_v p_B(b \mid \mathbf{f}^{(v)}, \lambda)$ preserves nonnegativity and normalization on the same $(\Lambda, p)$, and bilinearity of~\eqref{eq:PQ-target} yields
+\[
+  \sum_{\lambda \in \Lambda} p(\lambda)\, p_A(a \mid \tilde{\boldsymbol{\alpha}}, \lambda)\, p_B(b \mid \tilde{\boldsymbol{\beta}}, \lambda)
+  = \tilde{\alpha}_a \tilde{\beta}_b\bigl(1 - v_Q\,\mathbf{q}_a\cdot\mathbf{q}_b\bigr).
+\]
+
+\emph{Step 2 (Scaled Bloch decomposition and post-processing).}
+Let $A = \{E_i\}_{i=1}^{k_A}$ and $B = \{F_j\}_{j=1}^{k_B}$ be arbitrary finite-outcome qubit POVMs. For any zero effect $E_i = 0$ we set $\alpha_i = 0$ and $\mathbf{n}_i = \mathbf{0}$; every nonzero effect satisfies $E_i = \alpha_i(I_2 + \mathbf{n}_i\cdot\boldsymbol{\sigma})$ with $\alpha_i > 0$ and $\norm{\mathbf{n}_i}_2 \le 1$ (covering rank-two effects and $\mathbf{n}_i = \mathbf{0}$ identically). Completeness gives $\sum_i \alpha_i = 1$ and $\sum_i \alpha_i \mathbf{n}_i = \mathbf{0}$, and likewise for $(\beta_j, \mathbf{m}_j)$. Because $s\mathbf{n}_i, s\mathbf{m}_j \in s B^3 \subset Q$, there exist barycentric weights $\mu_{ia}, \nu_{jb} \ge 0$ summing to $1$ such that $\sum_a \mu_{ia}\mathbf{q}_a = s\mathbf{n}_i$ and $\sum_b \nu_{jb}\mathbf{q}_b = s\mathbf{m}_j$. Note that the auxiliary vertices $\mathbf{q}_a$ may satisfy $\norm{\mathbf{q}_a}_2 > 1$: they serve solely as simulation labels rather than physical effects. Defining $\tilde{\alpha}_a = \sum_i \alpha_i \mu_{ia}$ and $\tilde{\beta}_b = \sum_j \beta_j \nu_{jb}$ gives $\tilde{\alpha}_a \ge 0$, $\sum_a \tilde{\alpha}_a = 1$, and $\sum_a \tilde{\alpha}_a \mathbf{q}_a = s \sum_i \alpha_i \mathbf{n}_i = \mathbf{0}$, so $\tilde{\boldsymbol{\alpha}}, \tilde{\boldsymbol{\beta}} \in \mathcal{P}_Q$.
+
+Introduce the classical post-processing kernels
+\begin{equation}
+  \label{eq:kernels}
+  K_A(i \mid a) = \begin{cases}
+    \alpha_i \mu_{ia} / \tilde{\alpha}_a, & \tilde{\alpha}_a > 0, \\
+    \alpha_i, & \tilde{\alpha}_a = 0,
+  \end{cases}
+  \qquad
+  K_B(j \mid b) = \begin{cases}
+    \beta_j \nu_{jb} / \tilde{\beta}_b, & \tilde{\beta}_b > 0, \\
+    \beta_j, & \tilde{\beta}_b = 0.
+  \end{cases}
+\end{equation}
+Both kernels are nonnegative and sum to $1$ on every column, including zero-weight columns where $\tilde{\alpha}_a = 0$ or $\tilde{\beta}_b = 0$. Moreover, $\tilde{\alpha}_a = 0$ forces $\alpha_i \mu_{ia} = 0$ for all $i$ by nonnegativity, so $K_A(i\mid a)\tilde{\alpha}_a = \alpha_i\mu_{ia}$ holds unconditionally for every $(i,a)$ (and identically $K_B(j\mid b)\tilde{\beta}_b = \beta_j\nu_{jb}$). Setting $\tilde{p}_A(i\mid A,\lambda) = \sum_a K_A(i\mid a) p_A(a\mid \tilde{\boldsymbol{\alpha}},\lambda)$ and $\tilde{p}_B(j\mid B,\lambda) = \sum_b K_B(j\mid b) p_B(b\mid \tilde{\boldsymbol{\beta}},\lambda)$ produces valid local probability distributions satisfying
+\begin{align*}
+  \sum_{\lambda \in \Lambda} p(\lambda)\,\tilde{p}_A(i\mid A,\lambda)\,\tilde{p}_B(j\mid B,\lambda)
+  &= \sum_{a,b=1}^M \alpha_i \mu_{ia}\,\beta_j \nu_{jb}\bigl(1 - v_Q\,\mathbf{q}_a\cdot\mathbf{q}_b\bigr) \\
+  &= \alpha_i\beta_j\bigl(1 - v_Q (s\mathbf{n}_i)\cdot(s\mathbf{m}_j)\bigr)
+   = \alpha_i\beta_j\bigl(1 - (s^2 v_Q)\,\mathbf{n}_i\cdot\mathbf{m}_j\bigr).
+\end{align*}
+In particular, zero effects ($\alpha_i = 0$ or $\beta_j = 0$) receive deterministic zero response probability.
+
+\emph{Step 3 (Visibility monotonicity).}
+For any $0 \le v \le v_{\mathrm{hi}} := s^2 v_Q$, adjoining a single white-noise hidden state $\lambda_{\mathrm{wn}}$ with weight $1 - v/v_{\mathrm{hi}}$ and product responses $(\alpha_i, \beta_j)$, while scaling the remaining weights by $v/v_{\mathrm{hi}}$, yields a valid finite LHV model on $\Lambda \sqcup \{\lambda_{\mathrm{wn}}\}$ reproducing~\eqref{eq:born} at visibility $v$.
+\end{proof}
+
+Notice that the scaling direction in Lemma~\ref{lem:scaled-reduction} is dimensionally consistent: replacing $\mathbf{q}_a$ by rescaled vertices $\hat{\mathbf{q}}_a = s^{-1}\mathbf{q}_a$ leaves the containment $B^3 \subset \conv\{\hat{\mathbf{q}}_a\}$ invariant and rewrites $1 - v_Q \mathbf{q}_a\cdot\mathbf{q}_b = 1 - (s^2 v_Q)\hat{\mathbf{q}}_a\cdot\hat{\mathbf{q}}_b$. All three steps of Lemma~\ref{lem:scaled-reduction} are formally checked in Lean~4.31.0 (\texttt{convex\ul combination\ul lhv\ul lift}, \texttt{scaled\ul finite\ul vertex\ul povm\ul reduction}, \texttt{scaled\ul lhv\ul postprocessing\ul arbitrary\ul povm}, and \texttt{werner\ul lhv\ul white\ul noise\ul mix} in \texttt{PolytopeQ122.lean}).
+
+Every extreme point $\mathbf{w} \in \ext(\mathcal{P}_Q)$ is characterized by linear independence of the columns $\{(1,\mathbf{q}_a)^T : a \in \supp(\mathbf{w})\}$ of the $4 \times M$ constraint matrix in~\eqref{eq:PQ}. When every vertex is nonzero ($\mathbf{q}_a \neq \mathbf{0}$), support size $1$ is excluded, coplanar quadruples and collinear triples are excluded, and every extreme point has support size $k \in \{2,3,4\}$ with uniquely determined strictly positive barycentric weights, mirroring the at-most-four-outcome structure of extremal qubit POVMs~\cite{DAriano2005}.
+
+\subsection{Exact \texorpdfstring{$\Q(\sqrt{5})$}{Q(sqrt(5))} geometry and extreme points of \texorpdfstring{$Q_{122}$}{Q122}}
+
+We construct the centrally symmetric, $I_h$-invariant polytope $Q_{122} = \conv\{\mathbf{q}_1,\dots,\mathbf{q}_{122}\} \subset \Q(\sqrt{5})^3$ from four vertex orbits of the $120$-element full icosahedral group $I_h = I_{60}\times\{\pm I\}$: $12$ five-fold vertices, $20$ three-fold vertices, $30$ two-fold vertices, and $60$ mirror-plane vertices interpolated between five-fold and three-fold axes at rational parameter $t = 19/40$, represented over the common integer denominator $D_Q = 8\times 10^{11}$ with antipodal ordering $\mathbf{q}_{a+61} = -\mathbf{q}_a$ ($a \in \{1,\dots,61\}$). All coordinates lie strictly in $\Q(\sqrt{5})$, eliminating trigonometric functions and nested radicals.
+
+\begin{proposition}[Euler-Tight Containment and Extreme-Point Enumeration of $Q_{122}$]
+\label{prop:q122}
+For the explicit $122$-vertex polytope $Q_{122}$ and $240$ oriented triangular faces recorded in the model file \texttt{qsqrt5\ul 122vert\ul model.json}:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item The $122$ vertices are pairwise distinct, nonzero, antipodally paired, and closed under $I_h$.
+  \item Each oriented triple $F = (i_0,i_1,i_2)$ defines a supporting half-space $\mathbf{f}_F\cdot\mathbf{x} \le d_F$ with outward normal $\mathbf{f}_F = (\mathbf{q}_{i_1}-\mathbf{q}_{i_0})\times(\mathbf{q}_{i_2}-\mathbf{q}_{i_0})$, offset $d_F = \mathbf{f}_F\cdot\mathbf{q}_{i_0} > 0$, exactly $3$ incident vertices ($i_0,i_1,i_2$), and $119$ strictly interior vertices. The $240$ facets cover all $122$ vertices, and their $720$ directed edges are pairwise distinct with every directed edge $(u,v)$ paired uniquely with its reverse $(v,u)$ ($E = 360$ undirected edges, Euler characteristic $V - E + F = 122 - 360 + 240 = 2$, $F = 2V - 4$). Hence these $240$ half-spaces exhaust $\partial Q_{122}$ and
+  \[
+    Q_{122} = \bigcap_{F=1}^{240} \{\mathbf{x}\in\R^3 : \mathbf{f}_F\cdot\mathbf{x} \le d_F\}.
+  \]
+  \item Every facet satisfies the strict exact $\Q(\sqrt{5})$ inradius inequality
+  \begin{equation}
+    \label{eq:inradius}
+    d_F^2 > s^2 \norm{\mathbf{f}_F}_2^2, \qquad s = \frac{1000032}{1000000} = \frac{31251}{31250} = 1.000032,
+  \end{equation}
+  so $s B^3 \subset \intr(Q_{122})$.
+  \item Unscreened exact $\Z[\sqrt{5}]$ determinant enumeration establishes that $\mathcal{P}_{Q_{122}}$ has exactly $922{,}571$ extreme points---$61$ ($k=2$), $2{,}240$ ($k=3$), and $920{,}270$ ($k=4$)---partitioned into exactly $7{,}971$ $I_h$-orbits ($4$ with $k=2$, $41$ with $k=3$, and $7{,}926$ with $k=4$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Items~(1)--(3) are finite exact algebraic identities in $\Z[\sqrt{5}]$. For boundary exhaustion in~(2), strict positivity $d_F > 0$ implies $\mathbf{f}_F \neq \mathbf{0}$, and exact $3$-vertex incidence proves each triple $F$ is a genuine $2$-dimensional triangular facet of the $3$-dimensional polytope $Q_{122}$ (which contains $\mathbf{0} = \frac{1}{2}\mathbf{q}_1 + \frac{1}{2}\mathbf{q}_{62}$ in its interior). Because every undirected edge of a $3$-polytope lies in exactly two facets, pairing all $720$ distinct directed edges with their reverses implies that our $240$ facets form a nonempty component without boundary in the connected facet-ridge graph of $Q_{122}$ (equivalently, Euler's bound $F \le 2V - 4 = 240$ is attained with equality). By Minkowski--Weyl, $Q_{122}$ equals the intersection of these $240$ half-spaces, and for any $\mathbf{x} \in s B^3$, Cauchy--Schwarz and~\eqref{eq:inradius} yield $\mathbf{f}_F\cdot\mathbf{x} \le s\norm{\mathbf{f}_F}_2 < d_F$. Items~(1)--(3) (except $I_h$ vertex-set closure, checked by the separate verifier) are kernel-checked in \texttt{PolytopeQ122.lean}; all four items are independently verified in exact $\Q(\sqrt{5})$ arithmetic by Stages~2--3 of \texttt{verify\ul werner\ul povm.py}.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_q122_polytope_orbits.pdf}
+  \caption{(a)~Orthographic view of the exact $\Q(\sqrt{5})$ circumscribed polytope $Q_{122}$ colored by its four $I_h$ vertex orbits ($12 + 20 + 30 + 60$), with Euler-tight simplicial boundary $F = 240 = 2V - 4$ and inradius $s = 31251/31250$. (b)~Distribution of smallest barycentric weight $\min_i \alpha_i$ across all $7{,}971$ canonical $I_h$-orbits representing all $922{,}571$ extreme points of $\mathcal{P}_{Q_{122}}$.}
+  \label{fig:q122}
+\end{figure}
+
+\section{A shared random variable with icosahedral symmetry}
+\label{sec:coupled}
+
+A rotation of an icosahedron permutes its vertices. We use these permutations to generate equivalent response rules from one representative. The frequencies with which the hidden states occur must stay the same under relabelling. The individual responses, on the other hand, must rotate with the measurement. This compatibility is the equivariance property proved below.
+
+\subsection{Single-hidden-variable construction}
+
+Let $I_{60} \subset SO(3)\cap \Q(\sqrt{5})^{3\times 3}$ denote the $60$-element proper icosahedral rotation group (every entry has denominator dividing $4$). Recall that a finite subgroup $G \subset SO(3)$ forms a \emph{spherical $2$-design} if averaging any degree-$2$ harmonic polynomial over the orbit $\{g^T \mathbf{u} : g \in G\}$ vanishes identically for every $\mathbf{u} \in \R^3$. Because the icosahedral group has no nontrivial $5$-dimensional invariant vector, $I_{60}$ is an exact spherical $2$-design: defining the $5$-component traceless quadratic feature vector
+\begin{equation}
+  \label{eq:B5}
+  B_5(\mathbf{u}) = (u_x^2 - u_z^2,\ u_y^2 - u_z^2,\ u_x u_y,\ u_x u_z,\ u_y u_z),
+\end{equation}
+we have identically for every $\mathbf{u}\in\R^3$
+\begin{equation}
+  \label{eq:2design}
+  \sum_{g\in I_{60}} B_5(g^T\mathbf{u}) = \mathbf{0},
+\end{equation}
+proved symbolically over $\R^3$ in \texttt{I60Design.i60\ul exact\ul 2design\ul all5}.
+
+Our main hidden-variable space $\Lambda_{\mathrm{main}}$ consists of $N_\lambda = 6{,}000$ quotient states $s = (\kappa, \omega, g) \in \{1,\dots,50\}\times\{0,1\}\times I_{60}$, doubled by the spatial-inversion involution $\tau \colon (+,s) \leftrightarrow (-,s)$ into $12{,}000$ states $\lambda = (\varsigma, \kappa, \omega, g)$ ($\varsigma \in \{+1,-1\}$). Each atom $\kappa \in \{1,\dots,50\}$ specifies a strictly positive integer weight $w_\kappa$ ($\sum_{\kappa=1}^{50} w_\kappa = W_{\mathrm{den}} = 10^8$, giving quotient weight $p_s = w_\kappa/(120 W_{\mathrm{den}})$ and state probability $p(\lambda) = p_s/2$), a pair of binary sign tables $\mathbf{a}^{(\kappa)}, \mathbf{b}^{(\kappa)} \in \{-1,+1\}^{61}$ indexed by the $61$ antipodal axis pairs $\pm\mathbf{x}_m = \pm\mathbf{q}_m$ ($m=1,\dots,61$), and a rational dipole seed $\mathbf{u}^{(\kappa)} \in (\Z/U_{\mathrm{den}})^3$ ($U_{\mathrm{den}} = 10^6$).
+
+For $g \in I_{60}$, the group action on the $61$ axes defines a signed permutation $(P_g, \eta_g)$ by $g\mathbf{x}_m = \eta_{g,m}\mathbf{x}_{P_g(m)}$ ($\eta_{g,m}\in\{\pm 1\}$). At quotient state $s = (\kappa,\omega,g)$, letting $\boldsymbol{\xi} = \mathbf{b}^{(\kappa)}$ for $\omega=0$ and $\boldsymbol{\xi} = \mathbf{a}^{(\kappa)}$ for $\omega=1$, we attach the $69$-component mediating feature vector $\Phi_s = (B_5(\mathbf{u}_s), B_s, \mathbf{u}_s) \in \Q(\sqrt{5})^{69}$:
+\begin{equation}
+  \label{eq:features}
+  \mathbf{u}_s = g^T \mathbf{u}^{(\kappa)}, \qquad
+  (B_s)_m = \eta_{g,m}\,\xi_{P_g(m)}.
+\end{equation}
+On the doubled space $\Lambda_{\mathrm{main}}$, the signed feature vector $\Phi_{(\varsigma,s)}$ assigns parity $\sigma_r = +1$ ($\tau$-even) to the $5$ quadrupole components $B_5(\mathbf{u}_s)$ and parity $\sigma_r = -1$ ($\tau$-odd) to the $61$ sign components $\varsigma B_s$ and $3$ dipole components $\varsigma\mathbf{u}_s$.
+
+Fix the three exact rational coupling parameters
+\begin{equation}
+  \label{eq:params}
+  v_A = \frac{6672}{10000}, \qquad r_{\mathrm{eff}} = \frac{47095}{100000}, \qquad v_{\mathrm{total}} = \frac{632}{1000} = \frac{79}{125}.
+\end{equation}
+For each canonical orbit representative $A = \{(\alpha_i,\mathbf{n}_i)\}_{i=1}^{k_A}$ ($k_A \in \{2,3,4\}$) of $\mathcal{P}_{Q_{122}}$, Alice stores $(k_A - 1)\times 70$ quantized dual multipliers $\mathbf{y}_i \in (\Z/D_A)^{70}$ ($D_A = 10^{12}$, $\mathbf{y}_{k_A} \equiv \mathbf{0}$) and evaluates her response by exact Euclidean projection $\Pi_{\Delta_{k_A}}$ onto the probability simplex $\Delta_{k_A}$~\cite{Duchi2008}:
+\begin{equation}
+  \label{eq:alice-resp}
+  p_A^\pm(\cdot \mid A, s) = \Pi_{\Delta_{k_A}}\!\bigl(z^\pm(\cdot \mid A, s)\bigr), \qquad
+  z_i^\pm(A,s) = y_{i,0} + \mathbf{y}_{i,B_5}\cdot B_5(\mathbf{u}_s) \pm \bigl(\mathbf{y}_{i,B}\cdot B_s + \mathbf{y}_{i,u}\cdot \mathbf{u}_s\bigr).
+\end{equation}
+Because $\Pi_{\Delta_k}$ is piecewise affine over sorting networks of size $k \le 4$ (with $\mathrm{lcm}(1,2,3,4) = 12$), every $p_A^\pm(i\mid A,s)$ lies in $\Q(\sqrt{5})$, is nonnegative, and sums identically to $1$. Writing $g_i(s) = (p_A^+(i\mid s)+p_A^-(i\mid s))/2$ and $h_i(s) = (p_A^+(i\mid s)-p_A^-(i\mid s))/2$, Alice targets the four moment blocks $\E[g_i] = \alpha_i$, $\E[g_i B_5(\mathbf{u})] = \mathbf{0}$, $\E[h_i B_m] = v_A\alpha_i(\mathbf{n}_i\cdot\mathbf{x}_m)$, and $\E[h_i\mathbf{u}] = r_{\mathrm{eff}}\alpha_i\mathbf{n}_i$, leaving small exact residuals $\varepsilon_{i,0} \in \Q(\sqrt{5})$ and $\boldsymbol{\varepsilon}_i \in \Q(\sqrt{5})^{69}$. Crucially, $\sum_i g_i(s) = 1$, $\sum_i h_i(s) = 0$, $\sum_i \alpha_i \mathbf{n}_i = \mathbf{0}$, and the exact $I_{60}$ spherical $2$-design identity~\eqref{eq:2design} ($\E[B_5(\mathbf{u})] = \mathbf{0}$) guarantee the zero-sum identities
+\begin{equation}
+  \label{eq:zero-sum-alice}
+  \sum_{i=1}^{k_A} \varepsilon_{i,0} = 0, \qquad \sum_{i=1}^{k_A} \varepsilon_{i,r} = 0 \quad (r = 1,\dots,69).
+\end{equation}
+Without the spherical $2$-design property~\eqref{eq:2design}, the quadrupole residuals would fail to sum to zero and the absorption branches in Section~\ref{sec:absorption} would not normalize.
+
+For each canonical representative $B = \{(\beta_j,\mathbf{m}_j)\}_{j=1}^{k_B}$, Bob stores $(k_B-1)\times 66$ quantized affine coefficients $(\mathbf{Q}_j, \boldsymbol{\gamma}_j) \in (\Z/D_B)^{5+61}$ ($D_B = 10^8$), defines the final outcome by exact negation $\mathbf{Q}_{k_B} = -\sum_{j<k_B}\mathbf{Q}_j$ and $\boldsymbol{\gamma}_{k_B} = -\sum_{j<k_B}\boldsymbol{\gamma}_j$, and eliminates his dipole vector $\mathbf{c}_j \in \Q(\sqrt{5})^3$ analytically:
+\begin{equation}
+  \label{eq:bob-resp}
+  \mathbf{c}_j = \frac{1}{r_{\mathrm{eff}}}\Bigl(v_{\mathrm{total}}\,\beta_j \mathbf{m}_j - v_A \sum_{m=1}^{61}\gamma_{j,m}\mathbf{x}_m\Bigr),
+  \quad
+  p_B^\pm(j \mid B, s) = \beta_j + \mathbf{Q}_j\cdot B_5(\mathbf{u}_s) \mp \bigl(\boldsymbol{\gamma}_j\cdot B_s + \mathbf{c}_j\cdot \mathbf{u}_s\bigr).
+\end{equation}
+Because $\sum_j \beta_j \mathbf{m}_j = \mathbf{0}$ and $\sum_j \gamma_{j,m} = 0$, we obtain $\sum_j \mathbf{c}_j = \mathbf{0}$ and $\sum_j p_B^\pm(j\mid B,s) = 1$ identically on every state. Nonnegativity $p_B^\pm(j\mid B,s) \ge 0$ across all $12{,}000$ states is verified directly in exact $\Q(\sqrt{5})$ arithmetic. Placing $\mathbf{Q}_j$, $\boldsymbol{\gamma}_j$, and $\mathbf{c}_j$ on the same shared state $\lambda$ lets Bob optimize jointly over the correlated polytope of nonnegative hybrids rather than a fixed-weight mixture.
+
+By $\tau$-symmetry (\texttt{CoupledLhv.tau\ul symmetric\ul expectation\ul decomp}), the joint main-branch probability for any pair of canonical representatives $(A,B)$ simplifies algebraically to
+\begin{align}
+  P_{\mathrm{main}}(i,j \mid A,B)
+  &= \sum_{s=1}^{N_\lambda} p_s \frac{p_A^+(i\mid s)p_B^+(j\mid s) + p_A^-(i\mid s)p_B^-(j\mid s)}{2} \nonumber \\
+  &= \alpha_i\beta_j\bigl(1 - v_{\mathrm{total}}\,\mathbf{n}_i\cdot\mathbf{m}_j\bigr) + \varepsilon_{i,0}\beta_j + \sum_{r=1}^{69}\sigma_r\,\varepsilon_{i,r}\,b_{j,r},
+  \label{eq:main-decomp}
+\end{align}
+where $\mathbf{b}_j = (\mathbf{Q}_j, \boldsymbol{\gamma}_j, \mathbf{c}_j) \in \Q(\sqrt{5})^{69}$ satisfies $\sum_j \mathbf{b}_j = \mathbf{0}$, and the ideal sign and dipole contributions combine via~\eqref{eq:bob-resp} into $-\alpha_i\mathbf{n}_i\cdot\bigl(v_A\sum_m \gamma_{j,m}\mathbf{x}_m + r_{\mathrm{eff}}\mathbf{c}_j\bigr) = -v_{\mathrm{total}}\alpha_i\beta_j\mathbf{n}_i\cdot\mathbf{m}_j$.
+
+\subsection{Independent-settings \texorpdfstring{$I_h$}{Ih} equivariance and dual transport}
+
+Every extreme point $A' \in \ext(\mathcal{P}_{Q_{122}})$ has the form $A' = G_A A$ for a canonical representative $A$ and an icosahedral symmetry $G_A = \iota_A g_A \in I_h$ ($\iota_A\in\{\pm 1\}$, $g_A \in I_{60}$), and independently $B' = G_B B$ with $G_B = \iota_B g_B \in I_h$. Both parties must respond locally on the same shared hidden variable $\lambda \in \Lambda_{\mathrm{main}}$ when $G_A \neq G_B$.
+
+\begin{proposition}[Independent $I_h\times I_h$ Pullback Equivariance and Contragredient Transport]
+\label{prop:equivariance}
+For any $G = \iota g \in I_h$, define the measure-preserving bijection $\pi_G$ on $\Lambda_{\mathrm{main}}$ by
+\[
+  \pi_G(\varsigma, \kappa, \omega, h) = (\iota\varsigma,\ \kappa,\ \omega,\ h g).
+\]
+Then the signed feature vector transforms linearly as $\Phi_{\pi_G(\lambda)} = T_G \Phi_\lambda$, with block-diagonal matrix
+\begin{equation}
+  \label{eq:TG}
+  T_G = D_2(g) \oplus (\iota P_g^\pm) \oplus (\iota g^T),
+\end{equation}
+where $(P_g^\pm \mathbf{v})_m = \eta_{g,m} v_{P_g(m)}$ is orthogonal on $\R^{61}$ and $D_2(g)$ satisfies $B_5(g^T\mathbf{u}) = D_2(g)B_5(\mathbf{u})$. Defining party-local pulled-back responses
+\[
+  p_A(i \mid G_A A, \lambda) = p_A\bigl(i \mid A, \pi_{G_A}(\lambda)\bigr), \qquad
+  p_B(j \mid G_B B, \lambda) = p_B\bigl(j \mid B, \pi_{G_B}(\lambda)\bigr),
+\]
+both distributions remain valid ($\ge 0$, summing to $1$) and strictly local, and the joint main-branch probability reproduces~\eqref{eq:main-decomp} for the rotated pair $(G_A A, G_B B)$ with transported zero-sum residuals and coefficients:
+\begin{equation}
+  \label{eq:dual-transport}
+  \varepsilon'_{i,0} = \varepsilon_{i,0}, \qquad
+  \boldsymbol{\varepsilon}'_i = T_{G_A}^{-1}\boldsymbol{\varepsilon}_i, \qquad
+  \mathbf{b}'_j = T_{G_B}^T \mathbf{b}_j.
+\end{equation}
+Explicitly, representing $\mathbf{Q}_j$ by the symmetric traceless matrix $H(\mathbf{Q}_j)$ satisfying $\mathbf{u}^T H(\mathbf{Q}_j)\mathbf{u} = \mathbf{Q}_j\cdot B_5(\mathbf{u})$ and Alice's quadrupole residual by the symmetric traceless matrix $A_i = \E[p_A(i\mid A,\lambda)(\mathbf{u}_\lambda\mathbf{u}_\lambda^T - \frac{1}{3}\norm{\mathbf{u}_\lambda}_2^2 I_3)]$, we have:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Bob's transformed blocks satisfy $H(\mathbf{Q}'_j) = g_B H(\mathbf{Q}_j) g_B^T$, $\boldsymbol{\gamma}'_j = \iota_B (P_{g_B}^\pm)^T \boldsymbol{\gamma}_j$, and $\mathbf{c}'_j = G_B \mathbf{c}_j$.
+  \item Alice's transformed residual blocks satisfy $A'_i = g_A A_i g_A^T$, $\boldsymbol{\varepsilon}'_{i,B} = \iota_A (P_{g_A}^\pm)^T \boldsymbol{\varepsilon}_{i,B}$, and $\boldsymbol{\varepsilon}'_{i,u} = G_A \boldsymbol{\varepsilon}_{i,u}$.
+  \item The ideal singlet correlation reproduces $-v_{\mathrm{total}}\alpha_i\beta_j (G_A\mathbf{n}_i)\cdot(G_B\mathbf{m}_j)$ identically for all $(G_A,G_B) \in I_h\times I_h$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+At $\lambda = (\varsigma,\kappa,\omega,h)$, right multiplication $h \mapsto h g$ gives $\mathbf{u}_{\pi_G(\lambda)} = \iota\varsigma (hg)^T\mathbf{u}^{(\kappa)} = \iota g^T \mathbf{u}_\lambda = G^T\mathbf{u}_\lambda$, whence $B_5(\mathbf{u}_{\pi_G(\lambda)}) = B_5(g^T\mathbf{u}_\lambda) = D_2(g)B_5(\mathbf{u}_\lambda)$. For the sign block, associativity $h(g\mathbf{x}_m) = \eta_{g,m}\eta_{h,P_g(m)}\mathbf{x}_{P_h(P_g(m))}$ implies $P_{hg}(m) = P_h(P_g(m))$ and $\eta_{hg,m} = \eta_{g,m}\eta_{h,P_g(m)}$, so $(B_{\pi_G(\lambda)})_m = \iota \eta_{g,m}(B_\lambda)_{P_g(m)} = (\iota P_g^\pm B_\lambda)_m$. Right multiplication on $I_{60}$ and sign flip $\varsigma \mapsto \iota\varsigma$ preserve the uniform orbit weight, so $\pi_G$ is measure-preserving.
+
+For Bob, $\mathbf{b}_j^T \Phi_{\pi_{G_B}(\lambda)} = (T_{G_B}^T\mathbf{b}_j)^T \Phi_\lambda$ yields $\mathbf{b}'_j = T_{G_B}^T\mathbf{b}_j$; in particular, the quadratic form $(g_B^T\mathbf{u})^T H(\mathbf{Q}_j)(g_B^T\mathbf{u}) = \mathbf{u}^T (g_B H(\mathbf{Q}_j) g_B^T)\mathbf{u}$ gives $H(\mathbf{Q}'_j) = g_B H(\mathbf{Q}_j) g_B^T$, while reindexing $k \mapsto P_{g_B}(k)$ yields $v_A\sum_m \gamma'_{j,m}\mathbf{x}_m + r_{\mathrm{eff}}\mathbf{c}'_j = G_B\bigl(v_A\sum_k \gamma_{j,k}\mathbf{x}_k + r_{\mathrm{eff}}\mathbf{c}_j\bigr) = v_{\mathrm{total}}\beta_j(G_B\mathbf{m}_j)$. For Alice, substituting $\lambda' = \pi_{G_A}(\lambda)$ gives $\Phi_\lambda = T_{G_A}^{-1}\Phi_{\lambda'}$. Since $\mathbf{u}_\lambda = G_A\mathbf{u}_{\lambda'}$ and $\eta_{g_A,k^*}\mathbf{x}_{k^*} = g_A^T\mathbf{x}_m$ whenever $P_{g_A}(k^*) = m$, Alice's ideal moments rotate to $v_A\alpha_i((G_A\mathbf{n}_i)\cdot\mathbf{x}_m)$ and $r_{\mathrm{eff}}\alpha_i(G_A\mathbf{n}_i)$, and her quadrupole residual conjugates as $A'_i = g_A A_i g_A^T$. Pairing the rotated ideal moments with Bob's rotated coefficients gives $-v_{\mathrm{total}}\alpha_i\beta_j(G_A\mathbf{n}_i)\cdot(G_B\mathbf{m}_j)$, while the residual sum becomes $\sum_{r=1}^{69}\sigma_r \varepsilon'_{i,r} b'_{j,r}$. The algebraic transport laws are formally verified in \texttt{CoupledLhv.lean} (see Section~\ref{sec:verification}).
+\end{proof}
+
+\begin{remark}[Failure of Representative-Wise Coordinate Bounds under $G_A \neq G_B$]
+\label{rem:regression}
+Bounding $\abs{b_{j,r}}/\beta_j \le B_r$ coordinatewise over only the $7{,}971$ canonical representatives is invalid under independent rotations $G_A \neq G_B$. Concretely, in our Bob certificate \texttt{bob\ul 122\ul 632\ul final.bin}, canonical representative $\#2605$ (support $(0,43,95,96)$, outcome $j=2$, $\beta_2 \approx 0.085371$) carries $\gamma_{2,34} = -7996414/10^8$, so $\abs{\gamma_{2,34}}/\beta_2 \approx 0.936668$. Applying the proper rotation $G_{11} = \operatorname{diag}(1,-1,-1) \in I_{60}$ sends axis $34$ to axis $45$, where the canonical-representative maximum was only $B_{45} \approx 0.579179 < 0.936668$. Using $B_{45}$ in rank-one absorption yields a negative local probability $\beta_2 - \abs{\gamma'_{2,45}}/B_{45} \approx -0.052694 < 0$. This exact counterexample is permanently encoded as Regression Test~1 in \texttt{verify\ul werner\ul povm.py} and motivates the strictly $O(3)$-invariant bounds proved next.
+\end{remark}
+
+\section{Controlling the residual for every relative orientation}
+\label{sec:absorption}
+
+To guarantee valid nonnegative absorption probabilities uniformly across all $922{,}571^2$ pairs of independently rotated extreme points $(G_A A, G_B B)$, we control every coordinate block of $\boldsymbol{\varepsilon}'_i$ and $\mathbf{b}'_j$ through $O(3)$-invariant Euclidean and Frobenius norms certified on the $7{,}971$ canonical representatives.
+
+\begin{lemma}[Rotation-Invariant Block Transport Bounds]
+\label{lem:rot-bounds}
+Set $e = 1209/10^9 = 0.000001209$. Suppose every canonical Alice representative satisfies $\abs{\varepsilon_{i,0}} \le e\,\alpha_i$ and $\abs{\varepsilon_{i,r}} \le e\,\alpha_i$ for all $r \in \{1,\dots,69\}$, and every canonical Bob representative satisfies
+\begin{equation}
+  \label{eq:bob-invariants}
+  \max_{1\le m\le 61}\frac{\abs{\gamma_{j,m}}}{\beta_j} < 1, \qquad
+  \frac{\norm{\mathbf{c}_j}_2}{\beta_j} < \frac{17}{10}, \qquad
+  \frac{\norm{H(\mathbf{Q}_j)}_F}{\beta_j} < \frac{19}{10},
+\end{equation}
+where for $\mathbf{Q} = (Q_1,Q_2,Q_3,Q_4,Q_5)$ the symmetric traceless quadrupole matrix is
+\[
+  H(\mathbf{Q}) = \begin{pmatrix}
+    Q_1 & Q_3/2 & Q_4/2 \\
+    Q_3/2 & Q_2 & Q_5/2 \\
+    Q_4/2 & Q_5/2 & -Q_1 - Q_2
+  \end{pmatrix}, \qquad
+  \norm{H(\mathbf{Q})}_F^2 = Q_1^2 + Q_2^2 + (Q_1+Q_2)^2 + \frac{1}{2}(Q_3^2+Q_4^2+Q_5^2).
+\]
+Then under all independent $G_A, G_B \in I_h$, the transported quantities~\eqref{eq:dual-transport} satisfy:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Mean ($1$ coordinate): $\abs{\varepsilon'_{i,0}} \le e\,\alpha_i$.
+  \item Quadrupole diagonal differences ($2$ coordinates): $\abs{\varepsilon'_{i,1}},\abs{\varepsilon'_{i,2}} \le 4e\,\alpha_i$ and $\abs{Q'_{j,1}},\abs{Q'_{j,2}} < \frac{16}{10}\beta_j$.
+  \item Quadrupole off-diagonals ($3$ coordinates): $\abs{\varepsilon'_{i,3}},\abs{\varepsilon'_{i,4}},\abs{\varepsilon'_{i,5}} \le 2e\,\alpha_i$ and $\abs{Q'_{j,3}},\abs{Q'_{j,4}},\abs{Q'_{j,5}} < \frac{27}{10}\beta_j$.
+  \item Sign axes ($61$ coordinates): $\abs{\varepsilon'_{i,5+m}} \le e\,\alpha_i$ and $\abs{\gamma'_{j,m}} < \beta_j$.
+  \item Dipole ($3$ coordinates): $\abs{\varepsilon'_{i,66+d}} \le \frac{7}{4}e\,\alpha_i$ and $\abs{c'_{j,d}} < \frac{17}{10}\beta_j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Represent Alice's normalized quadrupole residual $(a,b,c,d,f) = \boldsymbol{\varepsilon}_{i,B_5}/\alpha_i$ by the symmetric traceless matrix
+\[
+  A = \begin{pmatrix}
+    (2a-b)/3 & c & d \\
+    c & (2b-a)/3 & f \\
+    d & f & -(a+b)/3
+  \end{pmatrix},
+\]
+which satisfies $\Tr(A H(\mathbf{Q})) = a Q_1 + b Q_2 + c Q_3 + d Q_4 + f Q_5$ identically. From $\abs{a},\dots,\abs{f} \le e$,
+\[
+  \norm{A}_F^2 = \frac{2}{3}(a^2 - ab + b^2) + 2(c^2 + d^2 + f^2) \le \frac{2}{3}(3e^2) + 6e^2 = 8e^2.
+\]
+Under $g_A \in SO(3)$, conjugation $A' = g_A A g_A^T$ preserves $\Tr(A') = 0$ and $\norm{A'}_F^2 = \norm{A}_F^2 \le 8e^2$. Recovering $a' = A'_{11} - A'_{33}$, $b' = A'_{22} - A'_{33}$, and $(c',d',f') = (A'_{12},A'_{13},A'_{23})$ yields $(a')^2 \le 2(A'_{11}{}^2 + A'_{33}{}^2) \le 2\norm{A'}_F^2 \le 16e^2$, so $\abs{a'},\abs{b'} \le 4e$, and $2(c')^2 \le \norm{A'}_F^2 \le 8e^2$, so $\abs{c'},\abs{d'},\abs{f'} \le 2e$.
+
+For Bob, $H' = g_B H(\mathbf{Q}_j) g_B^T$ satisfies $\norm{H'}_F^2 < (19/10)^2\beta_j^2$. Using $Q'_1{}^2 + Q'_2{}^2 + (Q'_1+Q'_2)^2 = \frac{3}{2}Q'_1{}^2 + 2(Q'_2 + Q'_1/2)^2 \ge \frac{3}{2}Q'_1{}^2$ gives $(Q'_1)^2 < \frac{2}{3}\cdot 3.61\,\beta_j^2 < (16/10)^2\beta_j^2$, so $\abs{Q'_1},\abs{Q'_2} < \frac{16}{10}\beta_j$, while $\frac{1}{2}(Q'_3)^2 \le \norm{H'}_F^2$ gives $(Q'_3)^2 < 2\cdot 3.61\,\beta_j^2 = 7.22\,\beta_j^2 < 7.29\,\beta_j^2 = (27/10)^2\beta_j^2$, so $\abs{Q'_3},\abs{Q'_4},\abs{Q'_5} < \frac{27}{10}\beta_j$. Signed permutations preserve the uniform sign caps $e$ and $1$, and orthogonal rotations preserve Euclidean dipole norms: $\norm{\boldsymbol{\varepsilon}'_{i,u}}_2^2 \le 3e^2\alpha_i^2 < (\frac{7}{4}e\alpha_i)^2$ (as $3 < 49/16$) and $\norm{\mathbf{c}'_j}_2^2 < (17/10)^2\beta_j^2$. All inequalities in Lemma~\ref{lem:rot-bounds} are formally proved in \texttt{CoupledLhv.lean}.
+\end{proof}
+
+\begin{theorem}[Global Rank-One Residual Absorption and Certified Visibility]
+\label{thm:absorption}
+Let $\delta_0 = e = 1209/10^9$ and let $(E^{\mathrm{rot}}_r, B^{\mathrm{rot}}_r)_{r=1}^{69}$ be the setting-independent constants of Lemma~\ref{lem:rot-bounds}. Define the global absorption weight
+\begin{equation}
+  \label{eq:sigma-safe}
+  \Sigma_{\mathrm{safe}}
+  = \delta_0 + \sum_{r=1}^{69} E^{\mathrm{rot}}_r B^{\mathrm{rot}}_r
+  = e\Bigl(1 + 2\cdot 4\cdot\frac{16}{10} + 3\cdot 2\cdot\frac{27}{10} + 61\cdot 1 + 3\cdot\frac{7}{4}\cdot\frac{17}{10}\Bigr)
+  = \frac{4832373}{40000000000}.
+\end{equation}
+On the finite disjoint-union hidden-variable space $\Lambda_{\mathrm{abs}} = \Lambda_{\mathrm{main}} \sqcup \{\lambda_0\} \sqcup (\{1,\dots,69\}\times\{\pm 1\})$ ($12{,}139$ states), assign probability mass $1/(1+\Sigma_{\mathrm{safe}})$ to $\Lambda_{\mathrm{main}}$, mass $\delta_0/(1+\Sigma_{\mathrm{safe}})$ to $\lambda_0$ with local responses $(\alpha_i - \varepsilon'_{i,0}/\delta_0,\, \beta_j)$, and mass $E^{\mathrm{rot}}_r B^{\mathrm{rot}}_r/(2(1+\Sigma_{\mathrm{safe}}))$ to each coin state $(r,\pm 1)$ with local responses
+\[
+  p_A^{(r,\pm)}(i) = \alpha_i \pm \frac{\varepsilon'_{i,r}}{E^{\mathrm{rot}}_r}, \qquad
+  p_B^{(r,\pm)}(j) = \beta_j \mp \sigma_r \frac{b'_{j,r}}{B^{\mathrm{rot}}_r}.
+\]
+Then every branch weight and local response distribution is nonnegative and sums to $1$, and the model reproduces~\eqref{eq:PQ-target} on all pairs of extreme points of $\mathcal{P}_{Q_{122}}$ at $v_Q = v_{\mathrm{total}}/(1+\Sigma_{\mathrm{safe}}) \ge 0.6319236577$. Combining with Lemma~\ref{lem:scaled-reduction} and Proposition~\ref{prop:q122} ($s = 31251/31250$) yields an exact finite LHV model for all arbitrary finite-outcome qubit POVMs through
+\begin{equation}
+  \label{eq:vcert}
+  v_{\mathrm{cert}}
+  = \frac{(79/125)\,(31251/31250)^2}{1 + 4832373/40000000000}
+  = \frac{7182277825536}{11365009196875}
+  > \frac{157991}{250000} = 0.631964,
+\end{equation}
+with decimal expansion $v_{\mathrm{cert}} = 0.631964101490\ldots$.
+\end{theorem}
+
+\begin{proof}
+Zero-sum identities $\sum_i \varepsilon'_{i,0} = \sum_i \varepsilon'_{i,r} = \sum_j b'_{j,r} = 0$ ensure normalization of every correction branch, while Lemma~\ref{lem:rot-bounds} guarantees nonnegativity. For each $r \in \{1,\dots,69\}$, averaging the two coin branches $(r,\pm 1)$ gives
+\[
+  \frac{1}{2}\Bigl[p_A^{(r,+)}(i)p_B^{(r,+)}(j) + p_A^{(r,-)}(i)p_B^{(r,-)}(j)\Bigr]
+  = \alpha_i\beta_j - \sigma_r \frac{\varepsilon'_{i,r} b'_{j,r}}{E^{\mathrm{rot}}_r B^{\mathrm{rot}}_r}.
+\]
+Weighting by $E^{\mathrm{rot}}_r B^{\mathrm{rot}}_r/(1+\Sigma_{\mathrm{safe}})$ cancels $+\sigma_r \varepsilon'_{i,r} b'_{j,r}/(1+\Sigma_{\mathrm{safe}})$ in~\eqref{eq:main-decomp} identically, and branch $\lambda_0$ cancels $+\varepsilon'_{i,0}\beta_j/(1+\Sigma_{\mathrm{safe}})$ identically, leaving $\alpha_i\beta_j(1 - (v_{\mathrm{total}}/(1+\Sigma_{\mathrm{safe}}))\mathbf{n}'_i\cdot\mathbf{m}'_j)$. Applying Lemma~\ref{lem:scaled-reduction} and Proposition~\ref{prop:q122} yields~\eqref{eq:vcert} and completes Theorem~\ref{thm:main}. The absorption algebra, exact rational comparison~\eqref{eq:vcert}, and master arbitrary-POVM composition are formally proved in \texttt{CoupledLhv.lean}.
+\end{proof}
+
+Figure~\ref{fig:norms} displays the empirical CDF of the three rotation-invariant Bob norms across all $7{,}971$ canonical representatives alongside the exact blockwise budget of $\Sigma_{\mathrm{safe}}$ and the inradius gain $s^2 - 1 \approx +6.400\times 10^{-5}$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_absorption_and_bob_norms.pdf}
+  \caption{(a)~Empirical CDF of the per-orbit worst-case rotation-invariant Bob norms $\max_m \abs{\gamma_{jm}}/\beta_j$, $\norm{\mathbf{c}_j}_2/\beta_j$, and $\norm{H(\mathbf{Q}_j)}_F/\beta_j$ across all $7{,}971$ canonical representatives, showing strict headroom below the certified caps $(1.0,\, 1.7,\, 1.9)$. (b)~Blockwise contributions to $\Sigma_{\mathrm{safe}} = 12.0809\times 10^{-5}$ paired with the inradius gain $s^2 - 1 = +6.400\times 10^{-5}$.}
+  \label{fig:norms}
+\end{figure}
+
+\section{From finite certificates to arbitrary measurements}
+\label{sec:verification}
+
+The proof of Theorem~\ref{thm:main} has two parts. The first is an implication. Suppose a local model reproduces the statistics of the extreme measurements of $\mathcal{P}_{Q_{122}}$ at visibility $v_Q=(79/125)/(1+\Sigma_{\mathrm{safe}})$. Then the reduction gives a model for every pair of finite qubit measurements at every $0\le v\le157991/250000$. The second part establishes the premise by exhibiting the responses for the finite problem.
+
+The Lean~4.31.0 development with Mathlib~\cite{Lean4,Mathlib} proves the implication. Its 57 audited results include the geometric reduction and the transport of the responses under independent rotations. The finite certificates enter as a hypothesis of the final theorem in \texttt{CoupledLhv.lean}. A separate program checks this hypothesis for all $7{,}971$ symmetry classes, using the same $12{,}000$ hidden states throughout.
+
+\subsection{Exact arithmetic for the finite problem}
+
+The dual multipliers for all $7{,}971$ Alice orbits were generated by a semismooth Newton solver ($D_A = 10^{12}$, stored in \texttt{alice\ul 122\ul 632.bin}, $13{,}427{,}632$~B), and the affine coefficients for all $7{,}971$ Bob orbits were completed by active-set cutting-plane linear programming ($D_B = 10^8$, stored in \texttt{bob\ul 122\ul 632\ul final.bin}, $12{,}663{,}984$~B, attaining zero nonnegativity violations and global minimum probability $+5.139\times 10^{-6}$ at orbit $\#5937$).
+
+Every quantity needed to check the certificates belongs to $\Q(\sqrt{5})$. The verifier therefore represents a number by two rational coefficients. For large matrix products it splits integers into digits in base $2^{25}$. With $K\le256$, the intermediate products are bounded by $2^{58}$ and fit in signed 64-bit arithmetic. The six checks give the following bounds, rounded outwards for display.
+\begin{align*}
+  \delta_{0,\max} &\le 0.000001208624 < e = 0.000001209, \\
+  \max_r E_r &\le 0.000001208598 < e = 0.000001209, \\
+  \max_{B,j,m}\frac{\abs{\gamma_{jm}}}{\beta_j} &\le 0.9898988566 < 1, \\
+  \max_{B,j}\frac{\norm{\mathbf{c}_j}_2^2}{\beta_j^2} &\le 2.8284262339 < \Bigl(\frac{17}{10}\Bigr)^2 = 2.89, \\
+  \max_{B,j}\frac{\norm{H(\mathbf{Q}_j)}_F^2}{\beta_j^2} &\le 3.4240677239 < \Bigl(\frac{19}{10}\Bigr)^2 = 3.61, \\
+  v_{\mathrm{cert}} &> 0.6319641014 > \frac{157991}{250000} = 0.631964.
+\end{align*}
+All $20$ sampled Alice and Bob orbits pass the independent rational \texttt{Fraction}/\texttt{Q5} cross-check (recomputing state features directly from raw JSON on $40$ $\pm$-state pairs), and all $9/9$ stage-pinned tamper-rejection and rotation-regression tests pass (covering corrupted atom weights, broken $I_{60}$ orthogonality, shrunk $Q_{122}$ failing $s = 31251/31250$, missing Alice orbit, inflated Alice residual, inflated Bob quadrupole norm, negative Bob probability within norm caps, inflated target visibility $7/10$, and the Remark~\ref{rem:regression} orbit-$2605$/$G_{11}$ counterexample).
+
+\subsection{Companion numerical search for general-POVM Bell inequalities}
+
+To probe the upper side of the gap, we conducted a bounded numerical search ($71$ trials combining column-generation linear programming, strictly feasible conic POVM seesaw optimization, and exact branch-and-bound local-polytope bounds) over symmetric and asymmetric $3$- and $4$-outcome qubit POVM scenarios. The $2\times 2$ CHSH control recovered the exact critical visibility $1/\sqrt{2} \approx 0.707107$, and mixed projective plus $3$-outcome configurations matched $1/\sqrt{2}$, but no tested general-POVM inequality produced a violation below $1/\sqrt{2}$ (hence none below the projective upper bound $0.692356$ or the benchmark target $0.68745$).
+
+\subsection{Reproducing the calculation}
+
+The companion archive contains the polytope and both response files. The verifier checks these responses directly. To repeat the calculation, run \texttt{verify\_werner\_povm.py} on those files. This step does not repeat the optimization. The archive manifest lists the checksums of the inputs.
+
+\section{Discussion}
+\label{sec:discussion}
+
+Coupling projective signs and a spherical $2$-design dipole on a single icosahedrally symmetric hidden variable raises the self-contained general-POVM locality threshold of two-qubit Werner states to $v_{\mathrm{POVM}} > 0.6319641014$ without relying on external projective certificates or floating-point enclosures. A substantial interval $(0.631964, 0.692356)$ nevertheless remains between this lower bound and the projective threshold $1/K_G(3)$. Two direct refinements can narrow the gap: replacing $Q_{122}$ with finer exact $\Q(\sqrt{5})$ icosahedral subdivisions ($242$ or $362$ vertices) to raise the projective ceiling of the underlying sign basis, and enlarging the coupled atom library beyond $50$ atoms while co-optimizing the atom weights with Bob's quadrupole-sign trade-off. Whether $v_{\mathrm{POVM}} < 1/K_G(3)$ strictly---that is, whether general measurements can ever beat projective measurements in demonstrating single-copy Bell nonlocality of a two-qubit Werner state---remains open.
+
+\medskip
+\paragraph{AI assistance.}
+The author used GPT-6.3 Astra and Gemini Neon 4 (xhigh) during the research and preparation of this manuscript. The writing and review combined human and AI contributions.
+
+\begin{thebibliography}{22}
+\raggedright
+
+\bibitem{Werner1989} R.~F.~Werner, ``Quantum states with Einstein--Podolsky--Rosen correlations admitting a hidden-variable model,'' \emph{Phys.\ Rev.\ A} \textbf{40}, 4277--4281 (1989). \href{https://doi.org/10.1103/PhysRevA.40.4277}{doi:10.1103/PhysRevA.40.4277}.
+
+\bibitem{Barrett2002} J.~Barrett, ``Nonsequential positive-operator-valued measurements on entangled mixed states do not always violate a Bell inequality,'' \emph{Phys.\ Rev.\ A} \textbf{65}, 042302 (2002). \href{https://doi.org/10.1103/PhysRevA.65.042302}{doi:10.1103/PhysRevA.65.042302}.
+
+\bibitem{Acin2006} A.~Ac\'{\i}n, N.~Gisin, and B.~Toner, ``Grothendieck's constant and local models for noisy entangled quantum states,'' \emph{Phys.\ Rev.\ A} \textbf{73}, 062105 (2006). \href{https://doi.org/10.1103/PhysRevA.73.062105}{doi:10.1103/PhysRevA.73.062105}.
+
+\bibitem{Almeida2007} M.~L.~Almeida, S.~Pironio, J.~Barrett, G.~T\'oth, and A.~Ac\'{\i}n, ``Noise robustness of the nonlocality of entangled quantum states,'' \emph{Phys.\ Rev.\ Lett.} \textbf{99}, 040403 (2007). \href{https://doi.org/10.1103/PhysRevLett.99.040403}{doi:10.1103/PhysRevLett.99.040403}.
+
+\bibitem{Brunner2014} N.~Brunner, D.~Cavalcanti, S.~Pironio, V.~Scarani, and S.~Wehner, ``Bell nonlocality,'' \emph{Rev.\ Mod.\ Phys.} \textbf{86}, 419--478 (2014). \href{https://doi.org/10.1103/RevModPhys.86.419}{doi:10.1103/RevModPhys.86.419}.
+
+\bibitem{Quintino2015} M.~T.~Quintino, T.~V\'ertesi, D.~Cavalcanti, R.~Augusiak, M.~Demianowicz, A.~Ac\'{\i}n, and N.~Brunner, ``Inequivalence of entanglement, steering, and Bell nonlocality for general measurements,'' \emph{Phys.\ Rev.\ A} \textbf{92}, 032107 (2015). \href{https://doi.org/10.1103/PhysRevA.92.032107}{doi:10.1103/PhysRevA.92.032107}.
+
+\bibitem{Hirsch2017} F.~Hirsch, M.~T.~Quintino, T.~V\'ertesi, M.~Navascu\'es, and N.~Brunner, ``Better local hidden variable models for two-qubit Werner states and an upper bound on the Grothendieck constant $K_G(3)$,'' \emph{Quantum} \textbf{1}, 3 (2017). \href{https://doi.org/10.22331/q-2017-04-25-3}{doi:10.22331/q-2017-04-25-3}.
+
+\bibitem{Designolle2023} S.~Designolle, G.~Iommazzo, M.~Besan\c{c}on, S.~Knebel, P.~Gel\ss, and S.~Pokutta, ``Improved local models and new Bell inequalities via Frank--Wolfe algorithms,'' \emph{Phys.\ Rev.\ Research} \textbf{5}, 043059 (2023). \href{https://doi.org/10.1103/PhysRevResearch.5.043059}{doi:10.1103/PhysRevResearch.5.043059}.
+
+\bibitem{Marseille2026} Marseille Team Maths, ``Improved bounds on $K_G(3)$ and projective Werner locality,'' Hexagon preprint \href{https://hexagonmath.org/2612.01243v2}{hexagon:2612.01243v2} (12 Dec.\ 2026).
+
+\bibitem{Pokutta2026} S.~Pokutta, ``Bounds for finite-order Grothendieck constants,'' ZIB-IOL Lemmata (rev.\ 14 Dec.\ 2026). \href{https://lemmata.iol.berlin/grothendieck-lower-bounds/}{lemmata.iol.berlin/grothendieck-lower-bounds/}.
+
+\bibitem{Oszmaniec2017} M.~Oszmaniec, L.~Guerini, P.~Wittek, and A.~Ac\'{\i}n, ``Simulating positive-operator-valued measures with projective measurements,'' \emph{Phys.\ Rev.\ Lett.} \textbf{119}, 190501 (2017). \href{https://doi.org/10.1103/PhysRevLett.119.190501}{doi:10.1103/PhysRevLett.119.190501}.
+
+\bibitem{ZhangChitambar2024} Y.~Zhang and E.~Chitambar, ``Exact steering bound for two-qubit Werner states,'' \emph{Phys.\ Rev.\ Lett.} \textbf{132}, 250201 (2024). \href{https://doi.org/10.1103/PhysRevLett.132.250201}{doi:10.1103/PhysRevLett.132.250201}.
+
+\bibitem{Renner2024} M.~J.~Renner, ``Compatibility of generalized noisy qubit measurements,'' \emph{Phys.\ Rev.\ Lett.} \textbf{132}, 250202 (2024). \href{https://doi.org/10.1103/PhysRevLett.132.250202}{doi:10.1103/PhysRevLett.132.250202}.
+
+\bibitem{Issue780} B.~Chen, ``Universal two-sided Bell locality for arbitrary finite qubit POVMs on the Werner state through $v = 501/1000$ ($2501/5000$ self-contained),'' OpenRSI Physics Commons Issue~\#780 (2026). \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/780}{github.com/OpenRSI-Foundation/physics-commons/issues/780}.
+
+\bibitem{Goel2026} A.~Goel, ``Werner and Isotropic States: Steering--Bell Separation,'' Hexagon preprint \href{https://hexagonmath.org/2612.01720v1}{hexagon:2612.01720v1} (v1, 13 Dec.\ 2026; v2.01, \href{https://doi.org/10.5281/zenodo.25158337}{doi:10.5281/zenodo.25158337}, 17 Dec.\ 2026).
+
+\bibitem{Issue2323} D.~Titov, ``Sharp two-branch lift for arbitrary qubit POVMs and Werner locality through $0.57519236$,'' OpenRSI Physics Commons Issue~\#2323 (2026). \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/2323}{github.com/OpenRSI-Foundation/physics-commons/issues/2323}.
+
+\bibitem{Issue2336} OpenRSI Physics Commons Review~\#2336, ``Sharp all-POVM inclusion, cap verification and a row-norm refinement through $0.57538703$,'' (2026). \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/2336}{github.com/OpenRSI-Foundation/physics-commons/issues/2336}.
+
+\bibitem{Issue4156} X.~Huang, ``Exact one-sided equivalence $v_{G\times B}(W_2) = 1/K_G(3)$ and certified lower bounds $v_{\mathrm{POVM}}(W_2) \ge 5/8$ (replayed) and $\ge 0.627$,'' OpenRSI Physics Commons Issue~\#4156 (2026). \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/4156}{github.com/OpenRSI-Foundation/physics-commons/issues/4156}.
+
+\bibitem{DAriano2005} G.~M.~D'Ariano, P.~Lo Presti, and P.~Perinotti, ``Classical randomness in quantum measurements,'' \emph{J.\ Phys.\ A: Math.\ Gen.} \textbf{38}, 5979--5991 (2005). \href{https://doi.org/10.1088/0305-4470/38/26/010}{doi:10.1088/0305-4470/38/26/010}.
+
+\bibitem{Duchi2008} J.~Duchi, S.~Shalev-Shwartz, Y.~Singer, and T.~Chandra, ``Efficient projections onto the $\ell_1$-ball for learning in high dimensions,'' in \emph{Proc.\ 25th Int.\ Conf.\ Mach.\ Learn.\ (ICML)}, pp.~272--279 (2008). \href{https://doi.org/10.1145/1390156.1390191}{doi:10.1145/1390156.1390191}.
+
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Automated Deduction -- CADE 28}, LNCS \textbf{12699}, pp.~625--635 (2021). \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Mathlib} The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ Certified Programs and Proofs (CPP)}, pp.~367--381 (2020). \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+
+\end{document}

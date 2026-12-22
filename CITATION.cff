@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Bell Locality of Two-Qubit Werner States under Arbitrary General Measurements"
+message: "If you use this manuscript, Lean 4 formalization, or exact Q(sqrt(5)) certificates, please cite it as below."
+type: software
+authors:
+  - family-names: Petkov
+    given-names: Samuil
+    affiliation: "Department of Physics, École normale supérieure, Université PSL, Paris, France"
+date-released: "2026-12-21"
+license: MIT
+keywords:
+  - Werner states
+  - Bell nonlocality
+  - POVMs
+  - local hidden-variable models
+  - icosahedral symmetry
+  - Lean 4
